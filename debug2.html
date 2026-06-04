@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LogisTrack - Debug</title>
+    <style>
+        body { font-family: Arial; padding: 20px; background: #f0f0f0; }
+        input { width: 70%; padding: 12px; font-size: 1em; direction: ltr; border: 1px solid #ccc; border-radius: 5px; }
+        button { padding: 12px 20px; background: #667eea; color: white; border: none; cursor: pointer; font-size: 1em; border-radius: 5px; }
+        #log {
+            background: #1e1e1e;
+            color: #00ff00;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+            font-family: monospace;
+            font-size: 0.85em;
+            min-height: 200px;
+            white-space: pre-wrap;
+            direction: ltr;
+            text-align: left;
+        }
+    </style>
+</head>
+<body>
+    <h2>🔍 LogisTrack - Debug</h2>
+    <input type="text" id="trackingInput" value="LT-77301-PL">
+    <button id="testBtn">اختبار Firebase</button>
+    <div id="log">جاهز...\n</div>
+
+<!-- Firebase CDN بدون module -->
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+
+<script>
+    const logDiv = document.getElementById('log');
+
+    function log(msg, color) {
+        logDiv.innerHTML += '<span style="color:' + (color||'#00ff00') + '">' + msg + '\n</span>';
+    }
+
+    // تهيئة Firebase
+    const firebaseConfig = {
+        apiKey: "AIzaSyBq_-yMBzDfK_9fA1fa2Jzpe0O87yw5UbY",
+        authDomain: "smart-logistics-f4f86.firebaseapp.com",
+        projectId: "smart-logistics-f4f86",
+        storageBucket: "smart-logistics-f4f86.firebasestorage.app",
+        messagingSenderId: "227224904315",
+        appId: "1:227224904315:web:62f74fb778562111e578de"
+    };
+
+    try {
+        firebase.initializeApp(firebaseConfig);
+        log("✅ Firebase initialized OK", '#00ff88');
+    } catch(e) {
+        log("❌ Init Error: " + e.message, '#ff4444');
+    }
+
+    const db = firebase.firestore();
+
+    document.getElementById('testBtn').addEventListener('click', async () => {
+        logDiv.innerHTML = '';
+        const input = document.getElementById('trackingInput').value.trim().toUpperCase();
+
+        log("▶ البحث عن: " + input, '#88aaff');
+        log("📁 المجموعة: hameçonnage", '#88aaff');
+        log("📄 الوثيقة: NDbWXxv0sLgPdzvgwgZK", '#88aaff');
+
+        try {
+            log("⏳ الاتصال بـ Firestore...", '#ffaa00');
+            const docRef = db.collection("hameçonnage").doc("NDbWXxv0sLgPdzvgwgZK");
+            const docSnap = await docRef.get();
+
+            if (docSnap.exists) {
+                log("✅ الوثيقة موجودة!", '#00ff88');
+                const data = docSnap.data();
+                log("📦 البيانات:", '#00ff88');
+                log(JSON.stringify(data, null, 2), '#ffffff');
+
+                const tn = data.trackingNumber || '';
+                log("\n🔎 مقارنة: '" + tn + "' vs '" + input + "'", '#88aaff');
+                if (tn.toUpperCase() === input) {
+                    log("✅ تطابق تام! المشكلة في مكان آخر", '#00ff88');
+                } else {
+                    log("❌ لا تطابق!", '#ff4444');
+                }
+            } else {
+                log("❌ الوثيقة غير موجودة!", '#ff4444');
+            }
+        } catch(e) {
+            log("❌ خطأ: " + e.code + " | " + e.message, '#ff4444');
+        }
+    });
+</script>
+</body>
+</html>
